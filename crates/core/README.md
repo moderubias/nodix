@@ -11,4 +11,8 @@ nodix-core = "0.1.0"
 
 [API documentation](https://docs.rs/nodix-core) · [Nodix workspace and examples](https://github.com/moderubias/nodix)
 
-Licensed under MIT OR Apache-2.0 (Kiyoshima Open).
+## License
+
+**[Kiyoshima Open License](https://github.com/moderubias/kiyoshima-licensing#profiles)** profile.
+Choose [MIT](LICENSES/MIT.txt) or [Apache-2.0](LICENSES/Apache-2.0.txt).
+The [passport](KIYOSHIMA.json) records the choice without adding conditions.

@@ -1,10 +1,15 @@
+//! Graph traversal, compact CSR storage and computational topology for Rust.
+//!
+//! Start with `use nodix::prelude::*;`. The default features are `csr`,
+//! `algo` and `topology`. The optional `memory` module provides revisioned
+//! graphs and bounded search through its own namespaced API.
+//!
+//! [Graph guide](https://github.com/moderubias/nodix/blob/main/docs/design.md) ·
+//! [Topology](https://github.com/moderubias/nodix/blob/main/docs/topology.md) ·
+//! [Examples](https://github.com/moderubias/nodix/tree/main/examples)
 #![cfg_attr(
-    all(feature = "algo", feature = "topology"),
+    all(doctest, feature = "algo", feature = "topology"),
     doc = include_str!("../README.md")
-)]
-#![cfg_attr(
-    not(all(feature = "algo", feature = "topology")),
-    doc = "Graph capabilities, storage, algorithms and optional integrations. Start with `use nodix::prelude::*;`."
 )]
 #![cfg_attr(
     all(doctest, feature = "csr", feature = "algo", feature = "kernix"),
@@ -71,3 +76,6 @@ pub mod prelude {
 
 #[cfg(feature = "lean")]
 pub mod lean;
+
+#[cfg(feature = "memory")]
+pub mod memory;

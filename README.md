@@ -1,16 +1,32 @@
-# Nodix
+<p align="center">
+  <img src="https://raw.githubusercontent.com/moderubias/nodix/main/docs/assets/nodix.svg" alt="Nodix — Graph topology for Rust" width="100%">
+</p>
 
-[![crates.io](https://img.shields.io/crates/v/nodix?color=00796b&style=flat)](https://crates.io/crates/nodix)
-[![docs.rs](https://docs.rs/nodix/badge.svg)](https://docs.rs/nodix)
-[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-35546b.svg)](https://github.com/moderubias/nodix/blob/main/LICENSE)
+<p align="center">
+  <a href="https://crates.io/crates/nodix"><img alt="crates.io" src="https://img.shields.io/crates/v/nodix?color=087f76&amp;label=crates.io"></a>
+  <a href="https://docs.rs/nodix"><img alt="API documentation" src="https://docs.rs/nodix/badge.svg"></a>
+  <a href="https://github.com/moderubias/nodix/actions/workflows/ci.yml"><img alt="Rust CI" src="https://github.com/moderubias/nodix/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/moderubias/nodix/blob/main/Cargo.toml"><img alt="Rust edition 2024" src="https://img.shields.io/badge/Rust-2024-345269"></a>
+  <a href="https://github.com/moderubias/nodix/blob/main/docs/README-LICENSING.md"><img alt="Kiyoshima Open License profile" src="https://img.shields.io/badge/Kiyoshima-Open%20License-087f76"></a>
+  <a href="https://github.com/moderubias/nodix/blob/main/LICENSE"><img alt="MIT or Apache 2.0" src="https://img.shields.io/badge/SPDX-MIT%20or%20Apache--2.0-345269"></a>
+</p>
 
-**Graph algorithms and computational topology for Rust.** Traverse a graph in your own storage, build a compact CSR snapshot, or track how connected components, cycles, and cavities change as you add edges.
+<p align="center">
+  <a href="https://docs.rs/nodix"><strong>API reference</strong></a> ·
+  <a href="https://github.com/moderubias/nodix/blob/main/docs/design.md">Graph guide</a> ·
+  <a href="https://github.com/moderubias/nodix/blob/main/docs/topology.md">Topology</a> ·
+  <a href="https://github.com/moderubias/nodix/tree/main/examples">Examples</a> ·
+  <a href="https://github.com/moderubias/nodix/blob/main/docs/benchmarks.md">Benchmarks</a> ·
+  <a href="https://github.com/moderubias/nodix/releases/latest">Latest release</a>
+</p>
+
+**Nodix** provides graph traversal, compact sparse storage and computational topology for Rust.
+Use your own adjacency provider or build a compressed sparse row (CSR) graph.
+The default build has no third-party runtime dependencies.
 
 ```sh
 cargo add nodix
 ```
-
-[API reference](https://docs.rs/nodix) · [Graph guide](https://github.com/moderubias/nodix/blob/main/docs/design.md) · [Topology guide](https://github.com/moderubias/nodix/blob/main/docs/topology.md) · [Examples](https://github.com/moderubias/nodix/tree/main/examples)
 
 ## Track a cycle
 
@@ -52,7 +68,32 @@ let path = indexed(1_000_000, |u| (u < 999_999).then_some(u + 1));
 assert!(path.walk_bfs(0).take(4).eq([0, 1, 2, 3]));
 ```
 
-## Cargo features
+## Choose an operation
+
+| Task | API | Example |
+| --- | --- | --- |
+| Traverse an existing graph | `Neighbors`, `Pet`, `Bfs` | [Storage adapters](https://github.com/moderubias/nodix/blob/main/examples/interop.rs) |
+| Read an earlier revision with a work limit | `Journal`, `Search` | [Versioned graph](https://github.com/moderubias/nodix/blob/main/examples/memory.rs) · [Guide](https://github.com/moderubias/nodix/blob/main/docs/memory.md) |
+| Track cycles and cavities over F₂ | `Filtration`, `FlagComplex` | [Flag persistence](https://github.com/moderubias/nodix/blob/main/examples/topology.rs) |
+| Aggregate node features | `MessagesExt` | [Incoming messages](https://github.com/moderubias/nodix/blob/main/examples/messages.rs) |
+| Analyze edge signals over the reals | `HodgeExt` | [Circulation across scales](https://github.com/moderubias/nodix/blob/main/examples/hodge.rs) |
+
+Enable the experimental `memory` module in your own project with Rust's standard library and `nodix-core` only.
+
+```sh
+cargo add nodix@0.1.2 --no-default-features --features memory
+```
+
+From the repository root, run `cargo run --no-default-features --features memory --example memory`.
+
+## Performance
+
+[CSR and BFS](https://github.com/moderubias/nodix/blob/main/docs/benchmarks.md) · [Persistent homology](https://github.com/moderubias/nodix/blob/main/docs/topology-benchmarks.md) · [Revisioned queries](https://github.com/moderubias/nodix/blob/main/docs/memory-benchmarks.md)
+
+The benchmarks compare identical traversal orders or persistence intervals before timing.
+The revisioned workloads report query work separately from replay, packing, and operator construction.
+
+## Choose a build
 
 The default build uses only Nodix crates. Set `default-features = false` to select
 individual modules. The standalone [nodix-core](https://crates.io/crates/nodix-core) crate supports `no_std`.
@@ -64,14 +105,24 @@ individual modules. The standalone [nodix-core](https://crates.io/crates/nodix-c
 | `topology` | Yes | Flag persistence, directed path homology, discrete homology, and chordless motifs |
 | `petgraph` | No | Borrowed adapters and traversal of Nodix CSR with petgraph |
 | `kernix` | No | Sparse message passing and, with `topology`, Hodge operators on edge signals |
+| `memory` | No | Experimental revisioned graphs and bounded search. Add `csr` for packed snapshots and `kernix` for checked operators |
 | `lean` | No | Lean 4 reachability certificates for small graphs |
 
-## Benchmarks and verification
+## Development
 
-- [Traversal benchmarks](https://github.com/moderubias/nodix/blob/main/docs/benchmarks.md) compare CSR storage and BFS with petgraph and graph_builder.
-- [Topology benchmarks](https://github.com/moderubias/nodix/blob/main/docs/topology-benchmarks.md) compare full barcodes and timings with GUDHI and Ripser.py.
-- [Contributing](https://github.com/moderubias/nodix/blob/main/CONTRIBUTING.md) covers local checks, independent reference tests, and Lean proofs.
+```sh
+just ci
+just bench-memory
+```
+
+[Contributing](https://github.com/moderubias/nodix/blob/main/CONTRIBUTING.md) · [API status and roadmap](https://github.com/moderubias/nodix/blob/main/docs/evolution.md) · [Lean proofs](https://github.com/moderubias/nodix/blob/main/proofs/Lune.lean)
 
 ## License
 
-Dual-licensed under [MIT](https://github.com/moderubias/nodix/blob/main/LICENSES/MIT.txt) or [Apache-2.0](https://github.com/moderubias/nodix/blob/main/LICENSES/Apache-2.0.txt) at your option.
+Nodix uses the **[Kiyoshima Open License](https://github.com/moderubias/nodix/blob/main/docs/README-LICENSING.md)** profile.
+Choose the [MIT License](https://github.com/moderubias/nodix/blob/main/LICENSES/MIT.txt) or the [Apache License 2.0](https://github.com/moderubias/nodix/blob/main/LICENSES/Apache-2.0.txt).
+
+The [license passport](https://github.com/moderubias/nodix/blob/main/KIYOSHIMA.json) records `MIT OR Apache-2.0` for tools and adds no extra conditions.
+See the [licensing notice](https://github.com/moderubias/nodix/blob/main/LICENSE).
+
+Copyright © 2026 Akayo Kiyoshima.

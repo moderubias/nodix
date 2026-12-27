@@ -173,3 +173,15 @@ fn compact_handles_names_isolates_and_invalid_key_lists() {
         Err(CompactError::MissingTarget(0))
     ));
 }
+
+#[test]
+fn dense_traversal_checks_partial_word_bounds_and_reused_marks() {
+    let mut bfs = Bfs::default();
+    for count in [1u32, 63, 64, 65, 129, 17] {
+        let path = indexed(count, |u| (u + 1 < count).then_some(u + 1));
+        assert!(bfs.run(&path, 0).unwrap().iter().copied().eq(0..count));
+        assert_eq!(bfs.run(&path, count - 1).unwrap(), [count - 1]);
+        let bad = indexed(count, |_| [count]);
+        assert_eq!(bfs.run(&bad, 0), Err(InvalidNode { node: count, count }));
+    }
+}

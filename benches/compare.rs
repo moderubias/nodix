@@ -1,6 +1,8 @@
 //! Run with cargo bench --bench compare. Preparation and equivalence checks are untimed.
 use graph_builder::prelude::{CsrLayout, DirectedCsrGraph, DirectedNeighbors, GraphBuilder};
 use nodix::prelude::*;
+#[path = "support/marks.rs"]
+mod marks;
 use petgraph::csr::Csr;
 use std::hint::black_box;
 use std::time::Instant;
@@ -148,6 +150,24 @@ fn compare(n: u32, degree: u32) {
             }),
         ],
     );
+    if std::env::var_os("NODIX_BFS_MARKS").is_some() {
+        let mut bits = marks::BitBfs::default();
+        assert_eq!(bits.run(&ours, 0).unwrap(), order);
+        assert!(ours.arcs().eq(data.iter().copied()));
+        let mut bytes = Bfs::default();
+        assert_eq!(bytes.run(&ours, 0).unwrap(), order);
+        measure(
+            "BFS marks",
+            &mut [
+                ("byte", &mut || {
+                    black_box(bytes.run(black_box(&ours), 0).unwrap());
+                }),
+                ("bit", &mut || {
+                    black_box(bits.run(black_box(&ours), 0).unwrap());
+                }),
+            ],
+        );
+    }
 }
 
 fn main() {

@@ -20,7 +20,8 @@ petgraph = { version = "0.8.3", default-features = false, features = ["std", "st
 
 [package]
 name = "nodix"
-version = "0.1.1"
+exclude = ["/.local/", "/.serena/"]
+version = "0.1.2"
 description = "Modular graph algorithms, sparse storage, persistent homology and topological signal processing."
 readme = "README.md"
 keywords = ["graph", "topology", "homology", "csr", "networks"]
@@ -31,6 +32,7 @@ repository.workspace = true
 publish.workspace = true
 
 [features]
+memory = []
 default = ["csr", "algo", "topology"]
 topology = ["dep:nodix-topology", "nodix-kernix?/topology"]
 csr = ["dep:nodix-csr"]
@@ -50,6 +52,7 @@ petgraph = { workspace = true, optional = true }
 [dev-dependencies]
 graph_builder = "0.4.2"
 petgraph.workspace = true
+stats_alloc = "0.1.10"
 
 [[bench]]
 name = "compare"
@@ -75,6 +78,24 @@ required-features = ["topology", "csr", "algo"]
 [[example]]
 name = "hodge"
 required-features = ["topology", "kernix"]
+
+[[example]]
+name = "memory"
+required-features = ["memory"]
+
+[[example]]
+name = "memory_topology"
+required-features = ["memory", "csr", "topology", "kernix"]
+
+[[bench]]
+name = "memory_alloc"
+harness = false
+required-features = ["memory", "csr"]
+
+[[bench]]
+name = "memory"
+harness = false
+required-features = ["memory", "csr", "kernix"]
 
 [package.metadata.docs.rs]
 all-features = true
