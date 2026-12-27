@@ -1,0 +1,80 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/moderubias/nodix"
+publish = ["crates-io"]
+
+[workspace.dependencies]
+nodix-topology = { version = "0.1.0", path = "crates/topology" }
+nodix-core = { version = "0.1.0", path = "crates/core" }
+nodix-csr = { version = "0.1.0", path = "crates/csr" }
+nodix-algo = { version = "0.1.0", path = "crates/algo" }
+nodix-kernix = { version = "0.1.0", path = "crates/kernix" }
+kernix = { version = "0.14.1", default-features = false, features = ["std"] }
+petgraph = { version = "0.8.3", default-features = false, features = ["std", "stable_graph"] }
+
+[package]
+name = "nodix"
+description = "Modular graph algorithms, sparse storage, persistent homology and topological signal processing."
+readme = "README.md"
+keywords = ["graph", "topology", "homology", "csr", "networks"]
+categories = ["algorithms", "data-structures", "science"]
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = ["csr", "algo", "topology"]
+topology = ["dep:nodix-topology", "nodix-kernix?/topology"]
+csr = ["dep:nodix-csr"]
+algo = ["dep:nodix-algo"]
+lean = ["algo"]
+kernix = ["dep:nodix-kernix"]
+petgraph = ["dep:petgraph", "nodix-csr?/petgraph"]
+
+[dependencies]
+nodix-topology = { workspace = true, optional = true }
+nodix-core.workspace = true
+nodix-csr = { workspace = true, optional = true }
+nodix-algo = { workspace = true, optional = true }
+nodix-kernix = { workspace = true, optional = true }
+petgraph = { workspace = true, optional = true }
+
+[dev-dependencies]
+graph_builder = "0.4.2"
+petgraph.workspace = true
+
+[[bench]]
+name = "compare"
+harness = false
+required-features = ["algo", "csr"]
+
+[[example]]
+name = "messages"
+required-features = ["csr", "kernix"]
+
+[[example]]
+name = "interop"
+required-features = ["algo", "petgraph"]
+
+[[example]]
+name = "certificate"
+required-features = ["csr", "lean"]
+
+[[example]]
+name = "topology"
+required-features = ["topology", "csr", "algo"]
+
+[[example]]
+name = "hodge"
+required-features = ["topology", "kernix"]
+
+[package.metadata.docs.rs]
+all-features = true

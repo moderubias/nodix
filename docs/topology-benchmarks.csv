@@ -1,0 +1,276 @@
+run,graph,task,median_ms,q1_ms,q3_ms
+1,grid,Nodix build + H0/H1,1.567,1.550,1.944
+1,grid,Nodix build + H0-H2,1.956,1.900,2.156
+1,grid,GUDHI 3.13.0 H0-H1,18.582,16.031,22.465
+1,grid,Ripser.py 0.7.1 H0-H1,7.499,6.565,9.202
+1,grid,GUDHI 3.13.0 H0-H2,17.838,17.496,18.697
+1,grid,Ripser.py 0.7.1 H0-H2,8.543,8.168,9.850
+1,grid,H0/H1 prepared,0.596,0.578,0.624
+1,grid,unweighted ranks,0.212,0.208,0.217
+1,grid,discrete H0/H1,6.096,4.953,8.412
+1,grid,extended pairs,9.774,9.636,10.028
+1,grid,extended total,0.415,0.383,0.471
+1,grid,motifs + 6 features,1.914,1.842,2.066
+1,ladder,Nodix build + H0/H1,1.775,1.667,1.910
+1,ladder,Nodix build + H0-H2,2.292,2.092,2.338
+1,ladder,GUDHI 3.13.0 H0-H1,16.666,15.006,19.607
+1,ladder,Ripser.py 0.7.1 H0-H1,8.067,6.351,8.750
+1,ladder,GUDHI 3.13.0 H0-H2,17.359,16.723,17.474
+1,ladder,Ripser.py 0.7.1 H0-H2,12.688,12.118,13.281
+1,ladder,H0/H1 prepared,0.733,0.724,0.739
+1,ladder,unweighted ranks,0.199,0.178,0.206
+1,ladder,discrete H0/H1,4.492,3.506,5.623
+1,ladder,extended pairs,4.705,4.565,4.751
+1,ladder,extended total,0.391,0.371,0.403
+1,ladder,motifs + 6 features,1.455,1.439,1.570
+1,complete,Nodix build + H0/H1,8.774,8.536,9.039
+1,complete,GUDHI 3.13.0 H0-H1,139.843,128.676,148.167
+1,complete,Ripser.py 0.7.1 H0-H1,154.909,152.496,159.193
+1,complete,H0/H1 prepared,8.540,8.156,8.629
+1,complete,unweighted ranks,1.885,1.814,1.922
+1,complete,discrete H0/H1,19.357,18.879,19.857
+1,complete,extended pairs,3.403,3.282,3.615
+1,complete,extended total,0.033,0.033,0.033
+1,band,Nodix build + H0/H1,18.638,18.122,20.300
+1,band,Nodix build + H0-H2,81.319,80.877,83.220
+1,band,GUDHI 3.13.0 H0-H1,171.563,168.498,178.856
+1,band,Ripser.py 0.7.1 H0-H1,100.965,100.457,102.290
+1,band,GUDHI 3.13.0 H0-H2,761.807,751.438,766.689
+1,band,Ripser.py 0.7.1 H0-H2,261.121,258.004,261.826
+1,band,H0/H1 prepared,16.629,16.285,17.117
+1,band,unweighted ranks,3.315,3.202,3.333
+1,band,discrete H0/H1,67.371,65.878,68.356
+1,band,extended pairs,23.212,22.643,23.823
+1,band,extended total,0.343,0.337,0.353
+1,SNAP,Nodix build + H0/H1,4.888,4.799,5.356
+1,SNAP,Nodix build + H0-H2,25.980,25.095,27.019
+1,SNAP,GUDHI 3.13.0 H0-H1,36.627,35.339,37.592
+1,SNAP,Ripser.py 0.7.1 H0-H1,23.768,23.420,24.573
+1,SNAP,GUDHI 3.13.0 H0-H2,265.806,257.306,280.174
+1,SNAP,Ripser.py 0.7.1 H0-H2,67.929,67.745,69.178
+1,SNAP,H0/H1 prepared,3.888,3.581,4.519
+1,SNAP,unweighted ranks,1.153,1.136,1.178
+1,SNAP,discrete H0/H1,10.206,9.058,13.540
+1,SNAP,extended pairs,7.114,6.890,7.478
+1,SNAP,extended total,0.251,0.249,0.265
+1,SNAP,motifs + 6 features,9.639,9.051,10.008
+2,grid,Nodix build + H0/H1,1.478,1.433,1.720
+2,grid,Nodix build + H0-H2,2.011,1.900,2.198
+2,grid,GUDHI 3.13.0 H0-H1,17.614,17.359,20.212
+2,grid,Ripser.py 0.7.1 H0-H1,7.451,7.033,7.744
+2,grid,GUDHI 3.13.0 H0-H2,17.683,16.720,19.414
+2,grid,Ripser.py 0.7.1 H0-H2,8.545,7.927,10.773
+2,grid,H0/H1 prepared,0.775,0.640,1.203
+2,grid,unweighted ranks,0.216,0.212,0.253
+2,grid,discrete H0/H1,5.965,4.745,7.321
+2,grid,extended pairs,9.746,9.523,10.450
+2,grid,extended total,0.435,0.417,0.472
+2,grid,motifs + 6 features,1.835,1.814,1.906
+2,ladder,Nodix build + H0/H1,1.640,1.584,2.307
+2,ladder,Nodix build + H0-H2,2.203,2.154,2.369
+2,ladder,GUDHI 3.13.0 H0-H1,17.102,14.329,19.221
+2,ladder,Ripser.py 0.7.1 H0-H1,8.513,7.589,10.408
+2,ladder,GUDHI 3.13.0 H0-H2,17.568,14.635,18.615
+2,ladder,Ripser.py 0.7.1 H0-H2,12.731,12.413,13.313
+2,ladder,H0/H1 prepared,0.810,0.805,1.045
+2,ladder,unweighted ranks,0.203,0.184,0.209
+2,ladder,discrete H0/H1,3.761,3.420,5.228
+2,ladder,extended pairs,5.176,4.855,5.382
+2,ladder,extended total,0.432,0.408,0.473
+2,ladder,motifs + 6 features,1.593,1.565,1.740
+2,complete,Nodix build + H0/H1,8.974,8.549,9.205
+2,complete,GUDHI 3.13.0 H0-H1,132.355,128.657,134.210
+2,complete,Ripser.py 0.7.1 H0-H1,151.608,149.687,155.308
+2,complete,H0/H1 prepared,8.132,8.065,8.210
+2,complete,unweighted ranks,1.938,1.897,1.988
+2,complete,discrete H0/H1,18.836,18.710,19.021
+2,complete,extended pairs,3.380,3.255,3.616
+2,complete,extended total,0.036,0.036,0.037
+2,band,Nodix build + H0/H1,19.482,18.779,20.036
+2,band,Nodix build + H0-H2,93.170,82.253,95.759
+2,band,GUDHI 3.13.0 H0-H1,173.759,166.331,178.467
+2,band,Ripser.py 0.7.1 H0-H1,103.175,101.927,104.176
+2,band,GUDHI 3.13.0 H0-H2,764.953,753.459,783.341
+2,band,Ripser.py 0.7.1 H0-H2,264.086,262.135,268.796
+2,band,H0/H1 prepared,16.034,15.268,16.766
+2,band,unweighted ranks,3.293,3.159,3.363
+2,band,discrete H0/H1,72.784,71.826,76.131
+2,band,extended pairs,23.804,23.300,24.118
+2,band,extended total,0.333,0.331,0.343
+2,SNAP,Nodix build + H0/H1,5.006,4.338,5.865
+2,SNAP,Nodix build + H0-H2,24.844,24.218,25.857
+2,SNAP,GUDHI 3.13.0 H0-H1,34.387,33.081,35.343
+2,SNAP,Ripser.py 0.7.1 H0-H1,23.854,23.448,25.333
+2,SNAP,GUDHI 3.13.0 H0-H2,262.394,254.448,267.269
+2,SNAP,Ripser.py 0.7.1 H0-H2,69.038,67.510,70.417
+2,SNAP,H0/H1 prepared,3.855,3.585,4.271
+2,SNAP,unweighted ranks,1.172,1.135,1.213
+2,SNAP,discrete H0/H1,11.414,8.875,12.558
+2,SNAP,extended pairs,7.161,6.922,7.436
+2,SNAP,extended total,0.222,0.220,0.225
+2,SNAP,motifs + 6 features,9.568,9.046,9.931
+3,grid,Nodix build + H0/H1,1.555,1.465,1.739
+3,grid,Nodix build + H0-H2,2.010,1.926,2.448
+3,grid,GUDHI 3.13.0 H0-H1,18.505,15.076,20.871
+3,grid,Ripser.py 0.7.1 H0-H1,6.484,5.845,8.280
+3,grid,GUDHI 3.13.0 H0-H2,22.784,19.411,24.218
+3,grid,Ripser.py 0.7.1 H0-H2,9.788,9.249,11.281
+3,grid,H0/H1 prepared,0.752,0.612,0.811
+3,grid,unweighted ranks,0.207,0.203,0.216
+3,grid,discrete H0/H1,7.247,6.477,9.782
+3,grid,extended pairs,9.888,9.587,11.744
+3,grid,extended total,0.442,0.420,0.449
+3,grid,motifs + 6 features,1.991,1.879,2.030
+3,ladder,Nodix build + H0/H1,1.650,1.567,1.798
+3,ladder,Nodix build + H0-H2,2.249,2.083,2.451
+3,ladder,GUDHI 3.13.0 H0-H1,18.052,14.879,19.211
+3,ladder,Ripser.py 0.7.1 H0-H1,7.311,6.745,8.247
+3,ladder,GUDHI 3.13.0 H0-H2,16.753,16.211,19.782
+3,ladder,Ripser.py 0.7.1 H0-H2,12.368,11.344,13.730
+3,ladder,H0/H1 prepared,0.772,0.746,1.013
+3,ladder,unweighted ranks,0.201,0.185,0.207
+3,ladder,discrete H0/H1,3.814,3.527,6.181
+3,ladder,extended pairs,4.589,4.541,5.381
+3,ladder,extended total,0.361,0.358,0.377
+3,ladder,motifs + 6 features,1.480,1.440,1.692
+3,complete,Nodix build + H0/H1,8.639,8.536,9.063
+3,complete,GUDHI 3.13.0 H0-H1,126.817,125.327,136.076
+3,complete,Ripser.py 0.7.1 H0-H1,155.890,153.236,160.764
+3,complete,H0/H1 prepared,8.762,8.721,8.802
+3,complete,unweighted ranks,2.002,1.985,2.025
+3,complete,discrete H0/H1,19.419,18.785,19.907
+3,complete,extended pairs,3.293,3.265,3.399
+3,complete,extended total,0.045,0.037,0.049
+3,band,Nodix build + H0/H1,19.040,18.760,19.839
+3,band,Nodix build + H0-H2,79.303,76.296,82.197
+3,band,GUDHI 3.13.0 H0-H1,173.843,160.398,184.752
+3,band,Ripser.py 0.7.1 H0-H1,100.445,99.859,101.022
+3,band,GUDHI 3.13.0 H0-H2,767.451,751.331,780.330
+3,band,Ripser.py 0.7.1 H0-H2,264.056,258.643,264.619
+3,band,H0/H1 prepared,15.897,15.232,16.362
+3,band,unweighted ranks,3.579,3.507,3.673
+3,band,discrete H0/H1,85.113,74.580,92.311
+3,band,extended pairs,22.659,22.119,24.970
+3,band,extended total,0.374,0.369,0.377
+3,SNAP,Nodix build + H0/H1,4.848,4.743,5.142
+3,SNAP,Nodix build + H0-H2,29.375,26.843,30.633
+3,SNAP,GUDHI 3.13.0 H0-H1,34.076,33.022,35.104
+3,SNAP,Ripser.py 0.7.1 H0-H1,25.209,24.257,25.650
+3,SNAP,GUDHI 3.13.0 H0-H2,264.345,255.836,271.655
+3,SNAP,Ripser.py 0.7.1 H0-H2,68.224,67.642,69.605
+3,SNAP,H0/H1 prepared,3.925,3.786,4.524
+3,SNAP,unweighted ranks,1.234,1.225,1.258
+3,SNAP,discrete H0/H1,9.353,8.915,13.860
+3,SNAP,extended pairs,7.390,7.046,7.473
+3,SNAP,extended total,0.253,0.248,0.268
+3,SNAP,motifs + 6 features,9.318,9.287,9.627
+4,grid,Nodix build + H0/H1,1.456,1.408,1.876
+4,grid,Nodix build + H0-H2,2.377,2.089,2.458
+4,grid,GUDHI 3.13.0 H0-H1,19.925,19.234,22.650
+4,grid,Ripser.py 0.7.1 H0-H1,7.172,6.263,8.140
+4,grid,GUDHI 3.13.0 H0-H2,18.953,17.473,19.732
+4,grid,Ripser.py 0.7.1 H0-H2,8.573,7.614,9.980
+4,grid,H0/H1 prepared,0.581,0.563,0.648
+4,grid,unweighted ranks,0.206,0.200,0.212
+4,grid,discrete H0/H1,6.199,5.411,7.249
+4,grid,extended pairs,10.087,9.788,10.638
+4,grid,extended total,0.437,0.414,0.472
+4,grid,motifs + 6 features,2.023,1.967,2.240
+4,ladder,Nodix build + H0/H1,1.758,1.578,2.056
+4,ladder,Nodix build + H0-H2,2.166,2.086,2.475
+4,ladder,GUDHI 3.13.0 H0-H1,18.271,15.256,19.759
+4,ladder,Ripser.py 0.7.1 H0-H1,7.596,6.901,8.869
+4,ladder,GUDHI 3.13.0 H0-H2,16.982,16.650,18.280
+4,ladder,Ripser.py 0.7.1 H0-H2,12.177,11.890,12.669
+4,ladder,H0/H1 prepared,0.746,0.735,0.775
+4,ladder,unweighted ranks,0.202,0.194,0.208
+4,ladder,discrete H0/H1,4.006,3.701,5.825
+4,ladder,extended pairs,4.914,4.650,5.108
+4,ladder,extended total,0.357,0.353,0.369
+4,ladder,motifs + 6 features,1.778,1.542,2.083
+4,complete,Nodix build + H0/H1,8.834,8.640,9.174
+4,complete,GUDHI 3.13.0 H0-H1,134.530,130.572,141.368
+4,complete,Ripser.py 0.7.1 H0-H1,157.460,153.941,162.730
+4,complete,H0/H1 prepared,8.806,8.157,9.022
+4,complete,unweighted ranks,1.830,1.826,1.905
+4,complete,discrete H0/H1,18.752,18.716,18.927
+4,complete,extended pairs,3.352,3.204,3.474
+4,complete,extended total,0.037,0.036,0.037
+4,band,Nodix build + H0/H1,19.013,18.812,20.783
+4,band,Nodix build + H0-H2,80.624,78.532,83.669
+4,band,GUDHI 3.13.0 H0-H1,171.195,166.519,197.942
+4,band,Ripser.py 0.7.1 H0-H1,108.764,104.127,118.693
+4,band,GUDHI 3.13.0 H0-H2,768.138,762.254,839.108
+4,band,Ripser.py 0.7.1 H0-H2,262.304,257.605,263.627
+4,band,H0/H1 prepared,16.327,15.363,16.927
+4,band,unweighted ranks,3.141,3.073,3.363
+4,band,discrete H0/H1,67.524,66.189,71.464
+4,band,extended pairs,23.194,22.850,23.884
+4,band,extended total,0.391,0.372,0.451
+4,SNAP,Nodix build + H0/H1,4.530,4.340,5.018
+4,SNAP,Nodix build + H0-H2,25.146,24.829,25.500
+4,SNAP,GUDHI 3.13.0 H0-H1,35.441,34.242,36.475
+4,SNAP,Ripser.py 0.7.1 H0-H1,24.101,23.184,25.060
+4,SNAP,GUDHI 3.13.0 H0-H2,265.179,258.987,270.260
+4,SNAP,Ripser.py 0.7.1 H0-H2,68.653,67.491,70.528
+4,SNAP,H0/H1 prepared,3.876,3.679,4.398
+4,SNAP,unweighted ranks,1.176,1.139,1.231
+4,SNAP,discrete H0/H1,10.306,9.243,12.344
+4,SNAP,extended pairs,7.392,6.957,7.643
+4,SNAP,extended total,0.225,0.223,0.228
+4,SNAP,motifs + 6 features,9.258,9.194,9.853
+5,grid,Nodix build + H0/H1,1.587,1.552,1.708
+5,grid,Nodix build + H0-H2,2.058,1.974,2.323
+5,grid,GUDHI 3.13.0 H0-H1,20.151,17.348,20.403
+5,grid,Ripser.py 0.7.1 H0-H1,6.725,6.220,9.312
+5,grid,GUDHI 3.13.0 H0-H2,17.331,17.106,18.617
+5,grid,Ripser.py 0.7.1 H0-H2,8.591,7.591,9.361
+5,grid,H0/H1 prepared,0.586,0.547,0.623
+5,grid,unweighted ranks,0.207,0.188,0.210
+5,grid,discrete H0/H1,5.662,4.836,7.370
+5,grid,extended pairs,9.999,9.152,10.202
+5,grid,extended total,0.413,0.410,0.418
+5,grid,motifs + 6 features,2.003,1.870,2.248
+5,ladder,Nodix build + H0/H1,1.764,1.653,2.425
+5,ladder,Nodix build + H0-H2,2.137,2.073,2.460
+5,ladder,GUDHI 3.13.0 H0-H1,17.023,15.339,18.073
+5,ladder,Ripser.py 0.7.1 H0-H1,7.618,7.241,8.746
+5,ladder,GUDHI 3.13.0 H0-H2,17.367,16.186,19.410
+5,ladder,Ripser.py 0.7.1 H0-H2,11.678,11.416,12.471
+5,ladder,H0/H1 prepared,0.740,0.731,0.756
+5,ladder,unweighted ranks,0.223,0.211,0.225
+5,ladder,discrete H0/H1,4.485,3.949,4.819
+5,ladder,extended pairs,4.655,4.540,5.076
+5,ladder,extended total,0.392,0.374,0.400
+5,ladder,motifs + 6 features,1.608,1.538,1.657
+5,complete,Nodix build + H0/H1,9.032,8.709,9.112
+5,complete,GUDHI 3.13.0 H0-H1,130.734,126.427,134.334
+5,complete,Ripser.py 0.7.1 H0-H1,157.674,152.390,160.652
+5,complete,H0/H1 prepared,8.695,8.513,8.869
+5,complete,unweighted ranks,2.155,1.986,2.254
+5,complete,discrete H0/H1,19.402,18.942,19.537
+5,complete,extended pairs,3.259,3.205,3.404
+5,complete,extended total,0.033,0.033,0.034
+5,band,Nodix build + H0/H1,19.701,18.913,20.627
+5,band,Nodix build + H0-H2,81.411,76.893,82.427
+5,band,GUDHI 3.13.0 H0-H1,174.378,167.590,183.018
+5,band,Ripser.py 0.7.1 H0-H1,104.415,101.619,109.475
+5,band,GUDHI 3.13.0 H0-H2,765.674,753.943,791.885
+5,band,Ripser.py 0.7.1 H0-H2,260.842,259.253,264.917
+5,band,H0/H1 prepared,16.945,15.264,17.268
+5,band,unweighted ranks,3.318,3.113,3.634
+5,band,discrete H0/H1,69.229,65.862,72.527
+5,band,extended pairs,22.669,22.255,24.127
+5,band,extended total,0.361,0.340,0.388
+5,SNAP,Nodix build + H0/H1,4.610,4.476,4.851
+5,SNAP,Nodix build + H0-H2,26.164,25.166,26.836
+5,SNAP,GUDHI 3.13.0 H0-H1,36.432,34.635,37.581
+5,SNAP,Ripser.py 0.7.1 H0-H1,24.369,24.021,24.697
+5,SNAP,GUDHI 3.13.0 H0-H2,283.401,260.240,291.577
+5,SNAP,Ripser.py 0.7.1 H0-H2,69.749,68.971,71.194
+5,SNAP,H0/H1 prepared,3.798,3.640,3.909
+5,SNAP,unweighted ranks,1.193,1.137,1.233
+5,SNAP,discrete H0/H1,10.517,9.777,11.713
+5,SNAP,extended pairs,7.343,6.976,7.850
+5,SNAP,extended total,0.260,0.242,0.267
+5,SNAP,motifs + 6 features,10.025,9.371,10.257

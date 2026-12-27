@@ -1,0 +1,22 @@
+[package]
+name = "nodix-kernix"
+description = "Sparse graph message passing and combinatorial Hodge operators backed by Kernix."
+readme = "README.md"
+keywords = ["graph", "kernix", "hodge", "sparse", "gnn"]
+categories = ["mathematics", "science", "algorithms"]
+version.workspace = true
+edition.workspace = true
+license = "MIT OR Apache-2.0"
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+nodix-core.workspace = true
+kernix.workspace = true
+nodix-topology = { workspace = true, optional = true }
+
+[features]
+topology = ["dep:nodix-topology"]
+
+[package.metadata.docs.rs]
+all-features = true

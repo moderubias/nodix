@@ -1,0 +1,22 @@
+[package]
+name = "nodix-csr"
+description = "Compact directed and undirected CSR graphs with stable edge attributes and dense ID maps."
+readme = "README.md"
+keywords = ["graph", "csr", "sparse", "adjacency"]
+categories = ["data-structures", "science"]
+version.workspace = true
+edition.workspace = true
+license = "MIT OR Apache-2.0"
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+nodix-core.workspace = true
+petgraph = { workspace = true, optional = true }
+fixedbitset = { version = "0.5", optional = true }
+
+[features]
+petgraph = ["dep:petgraph", "dep:fixedbitset"]
+
+[package.metadata.docs.rs]
+all-features = true

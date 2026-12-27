@@ -1,0 +1,18 @@
+[package]
+name = "nodix-topology"
+description = "Flag persistence through H2, extended cycle persistence, path homology and chordless motifs."
+readme = "README.md"
+keywords = ["graph", "topology", "homology", "persistence", "tda"]
+categories = ["algorithms", "mathematics", "science"]
+version.workspace = true
+edition.workspace = true
+license = "MIT OR Apache-2.0"
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+nodix-core.workspace = true
+
+[[bench]]
+name = "filtrations"
+harness = false
