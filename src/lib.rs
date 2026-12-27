@@ -1,6 +1,15 @@
-//! Graph capabilities, storage, algorithms and optional integrations.
-//! Start with `use nodix::prelude::*;`.
-#![cfg_attr(all(feature = "csr", feature = "algo", feature = "kernix", feature = "petgraph", feature = "topology"), doc = include_str!("../README.md"))]
+#![cfg_attr(
+    all(feature = "algo", feature = "topology"),
+    doc = include_str!("../README.md")
+)]
+#![cfg_attr(
+    not(all(feature = "algo", feature = "topology")),
+    doc = "Graph capabilities, storage, algorithms and optional integrations. Start with `use nodix::prelude::*;`."
+)]
+#![cfg_attr(
+    all(doctest, feature = "csr", feature = "algo", feature = "kernix"),
+    doc = include_str!("../docs/design.md")
+)]
 #![forbid(unsafe_code)]
 
 #[cfg(feature = "algo")]

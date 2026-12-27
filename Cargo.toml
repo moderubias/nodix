@@ -20,11 +20,11 @@ petgraph = { version = "0.8.3", default-features = false, features = ["std", "st
 
 [package]
 name = "nodix"
+version = "0.1.1"
 description = "Modular graph algorithms, sparse storage, persistent homology and topological signal processing."
 readme = "README.md"
 keywords = ["graph", "topology", "homology", "csr", "networks"]
 categories = ["algorithms", "data-structures", "science"]
-version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

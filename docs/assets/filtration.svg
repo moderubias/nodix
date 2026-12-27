@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="216" viewBox="0 0 880 216" role="img" aria-labelledby="title description">
+  <title id="title">A cycle with persistence interval [1, 3)</title>
+  <desc id="description">At time one, four edges form a square. At time three a diagonal completes two triangles. Their faces fill the hole. The bar includes one and excludes three.</desc>
+  <defs>
+    <g id="corners" fill="#ffffff" stroke="#154159" stroke-width="3">
+      <circle cx="0" cy="0" r="6"/>
+      <circle cx="92" cy="0" r="6"/>
+      <circle cx="92" cy="92" r="6"/>
+      <circle cx="0" cy="92" r="6"/>
+    </g>
+    <g id="square" fill="none" stroke="#154159" stroke-width="3.5">
+      <path d="M0 0H92V92H0Z"/>
+    </g>
+  </defs>
+  <rect x="0.5" y="0.5" width="879" height="215" rx="12" fill="#f6f9fc" stroke="#d7e1eb"/>
+  <g stroke="#d7e1eb">
+    <path d="M239 25V191M478 25V191"/>
+  </g>
+  <g font-family="Inter,DejaVu Sans,sans-serif" fill="#15354b" text-anchor="middle">
+    <g font-size="17" font-weight="600">
+      <text x="119" y="36">One cycle</text>
+      <text x="358" y="36">Two faces</text>
+      <text x="679" y="36">Persistence in H₁</text>
+    </g>
+    <g transform="translate(73,62)">
+      <use href="#square"/>
+      <use href="#corners"/>
+    </g>
+    <g transform="translate(312,62)">
+      <path d="M0 0H92V92Z" fill="#a4e1d7"/>
+      <path d="M0 0L92 92H0Z" fill="#cff1ec"/>
+      <use href="#square"/>
+      <path d="M0 0L92 92" stroke="#008574" stroke-width="3.5"/>
+      <use href="#corners"/>
+    </g>
+    <g font-size="16" fill="#466276">
+      <text x="119" y="190">t = 1</text>
+      <text x="358" y="190">t = 3</text>
+    </g>
+    <g stroke="#c1d3df" stroke-dasharray="4 5">
+      <path d="M536 65V141M608 65V141M680 65V141M752 65V141M824 65V141"/>
+    </g>
+    <path d="M536 141H824" stroke="#8da7b7" stroke-width="1.5"/>
+    <path d="M608 99H752" stroke="#008574" stroke-width="6"/>
+    <circle cx="608" cy="99" r="7" fill="#008574"/>
+    <circle cx="752" cy="99" r="6.5" fill="#f6f9fc" stroke="#008574" stroke-width="3"/>
+    <g fill="#466276" font-size="15">
+      <text x="536" y="163">0</text>
+      <text x="608" y="163">1</text>
+      <text x="680" y="163">2</text>
+      <text x="752" y="163">3</text>
+      <text x="824" y="163">4</text>
+      <text x="680" y="191">Filtration time</text>
+    </g>
+  </g>
+</svg>

@@ -1,44 +1,86 @@
-# Персистентные гомологии графов на CPU
+# Persistent homology on CPU
 
-Локальные измерения 27 декабря 2026 года. Сравнивается построение флаговой фильтрации и получение интервалов над F₂. Для каждой размерности и каждого входа проверяется **равенство всех интервалов с кратностями**. Ниже медиана пяти медиан в миллисекундах, меньше лучше. [Все 5 серий с квартилями](topology-benchmarks.csv).
+The benchmark builds a flag filtration and returns its persistence intervals
+over F₂. Each case checks that all three implementations produce the same
+intervals, including multiplicities, in every requested dimension.
 
-| Граф | Размерности | Nodix | GUDHI 3.13.0 | Ripser.py 0.7.1 |
-|---|---|---:|---:|---:|
-| Решётка | H₀, H₁ | 1,555 | 18,582 | 7,172 |
-| Решётка | H₀–H₂ | 2,011 | 17,838 | 8,573 |
-| Цепь | H₀, H₁ | 1,758 | 17,102 | 7,618 |
-| Цепь | H₀–H₂ | 2,203 | 17,359 | 12,368 |
-| K₁₂₀ | H₀, H₁ | 8,834 | 132,355 | 155,890 |
-| Лента | H₀, H₁ | 19,040 | 173,759 | 103,175 |
-| Лента | H₀–H₂ | 81,319 | 765,674 | 262,304 |
-| ca-GrQc | H₀, H₁ | 4,848 | 35,441 | 24,101 |
-| ca-GrQc | H₀–H₂ | 25,980 | 265,179 | 68,653 |
+## Results
 
-**Условия.** Intel Core i3-1215U, Linux x86-64, rustc 1.99.1, стандартный Cargo bench. Процессы и их потомки закреплены за логическим CPU 2. Для каждого варианта один прогрев и 13 измерений, порядок вариантов фиксированный. Прерванную пятую серию перезапустили полностью, её частичные значения исключены. Результаты зависят от структуры графа, весов, фоновой нагрузки, частоты CPU и способа вызова внешних библиотек. Это сравнение конкретных API в одном окружении. Для вывода о скорости ядер на других входах потребуются отдельные замеры.
+Times are in milliseconds. Each cell is the median of five run medians.
+Lower is better. The [raw measurements](topology-benchmarks.csv) include
+quartiles and additional Nodix operations.
 
-- [Nodix](../crates/topology/benches/filtrations.rs) получает готовые тройки и вызывает `Filtration::from_edges` с последующим `persistence()` или `persistence_with_h2(limit)`. Учтены валидация, сборка индекса, сортировка, редукция и выдача интервалов.
-- [Эталонный скрипт](../crates/topology/benches/compare.py) передаёт готовые массивы NumPy в [GUDHI SimplexTree](https://gudhi.inria.fr/python/latest/simplex_tree_ref.html) через `insert_batch`, строит остов до нужной размерности, вычисляет персистентность и получает интервалы. [Ripser.py](https://ripser.scikit-tda.org/en/latest/reference/stubs/ripser.ripser.html) получает готовую разреженную верхнетреугольную матрицу COO с порогом 32. В обоих случаях измеряется публичный Python-вызов с нативным вычислительным ядром.
-- Измерение исключает загрузку файлов, генерацию весов, запуск Python, импорт пакетов, преобразование в формат входа и сравнение результатов. Циклы-представители, расширенная и дискретная персистентность в таблицу не входят. Для H₂ задан общий лимит в 1 500 000 треугольников и тетраэдров. Полный граф K₁₂₀ превышает лимит, поэтому H₂ на нём пропущен во всех трёх программах.
+| Graph | Dimensions | Nodix | GUDHI 3.13.0 | Ripser.py 0.7.1 |
+| --- | --- | ---: | ---: | ---: |
+| Grid | H₀, H₁ | 1.555 | 18.582 | 7.172 |
+| Grid | H₀–H₂ | 2.011 | 17.838 | 8.573 |
+| Ladder | H₀, H₁ | 1.758 | 17.102 | 7.618 |
+| Ladder | H₀–H₂ | 2.203 | 17.359 | 12.368 |
+| Complete K₁₂₀ | H₀, H₁ | 8.834 | 132.355 | 155.890 |
+| Band | H₀, H₁ | 19.040 | 173.759 | 103.175 |
+| Band | H₀–H₂ | 81.319 | 765.674 | 262.304 |
+| ca-GrQc | H₀, H₁ | 4.848 | 35.441 | 24.101 |
+| ca-GrQc | H₀–H₂ | 25.980 | 265.179 | 68.653 |
 
-## Входы и сокращение границ
+The numbers compare public APIs on a single host. The Python entry points
+include their native kernels. Timings depend on the input, weights, CPU
+frequency, system load, and language bindings. These runs do not isolate
+the cost of each implementation's numerical kernel.
 
-Во всех задачах вершины появляются при 0. Веса рёбер — воспроизводимые синтетические целые числа от 1 до 32 включительно, зависящие от пары конечных ID. Веса не моделируют даты научных публикаций.
+## Measurement protocol
 
-| Вход | V | E | Треугольники | Оставлено для H₁ | Тетраэдры | Оставлено для H₂ |
-|---|---:|---:|---:|---:|---:|---:|
-| Решётка 96 × 96 | 9 216 | 18 240 | 0 | 0 | 0 | 0 |
-| Цепь со связями на 1 и 2 шага | 8 192 | 16 381 | 8 190 | 8 190 | 0 | 0 |
-| Полный K₁₂₀ | 120 | 7 140 | 280 840 | 8 340 | — | — |
-| Лента со связями до 12 шагов | 4 096 | 49 074 | 269 764 | 47 320 | 898 975 | 225 789 |
-| SNAP ca-GrQc | 5 242 | 14 484 | 48 260 | 9 205 | 329 297 | 40 419 |
+The host ran Linux x86-64 on an Intel Core i3-1215U with rustc 1.99.1 and
+the standard Cargo bench profile. Processes and their children were pinned
+to logical CPU 2. Each case had one warm-up and 13 timed samples in a fixed
+implementation order. An interrupted fifth run was repeated in full. Partial
+measurements were discarded.
 
-«Оставлено» обозначает количество представителей компонент линков, переданных на следующий шаг. Для подсчёта H₂ учтены рождения от всех треугольников. Сокращение не означает, что достаточно удалить остальные грани из комплекса.
+- [Nodix](../crates/topology/benches/filtrations.rs) starts with prepared
+  edge triples. The timer includes `Filtration::from_edges`, validation, index
+  construction, sorting, reduction and interval extraction using either
+  `persistence()` or `persistence_with_h2(limit)`.
+- [The reference script](../crates/topology/benches/compare.py) supplies NumPy
+  arrays to [GUDHI SimplexTree](https://gudhi.inria.fr/python/latest/simplex_tree_ref.html)
+  via `insert_batch`, expands the complex to the required dimension, computes
+  persistence and extracts intervals.
+  [Ripser.py](https://ripser.scikit-tda.org/en/latest/reference/stubs/ripser.ripser.html)
+  receives a prebuilt sparse upper-triangular COO matrix with threshold 32.
+- File I/O, weight generation, process startup, imports, input conversion
+  and barcode comparisons are outside the timed regions. The table excludes
+  representative extraction, discrete persistence and extended persistence.
+- The H₂ budget was 1,500,000 triangles and tetrahedra combined. K₁₂₀ exceeded
+  this limit, so all three programs skipped H₂ on that graph.
 
-[SNAP ca-GrQc](https://snap.stanford.edu/data/ca-GrQc.html) описывает сеть соавторства в разделе общей теории относительности и квантовой космологии arXiv. Файл содержит 28 980 записей. Только в загрузчике бенчмарка 12 петель отброшены, встречные записи объединены, исходные номера заменены на ранги в отсортированном списке вершин. В конечном флаговом комплексе β₀ = 355, β₁ = 810 и β₂ = 2. Из них нельзя заключать о физической размерности системы.
+## Graphs and reduction counts
 
-## Как воспроизвести
+All vertices enter at time zero. Edge times are deterministic synthetic
+integers from 1 to 32 computed from the endpoint IDs. They do not model
+publication dates.
 
-Для синтетики достаточно `just bench-topology`. Независимая сверка с Python требует `uv`. Для полного сравнения на Linux с доступным CPU 2 выполните команды из корня проекта.
+| Input | Vertices | Edges | Triangles | Kept for H₁ | Tetrahedra | Kept for H₂ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 96 × 96 grid | 9,216 | 18,240 | 0 | 0 | 0 | 0 |
+| Path with links at offsets 1 and 2 | 8,192 | 16,381 | 8,190 | 8,190 | 0 | 0 |
+| Complete K₁₂₀ | 120 | 7,140 | 280,840 | 8,340 | — | — |
+| Band with offsets 1 through 12 | 4,096 | 49,074 | 269,764 | 47,320 | 898,975 | 225,789 |
+| SNAP ca-GrQc | 5,242 | 14,484 | 48,260 | 9,205 | 329,297 | 40,419 |
+
+The retained counts are representatives from connected components of simplex
+links. H₂ still accounts for births from every triangle. Simply deleting the
+other faces would not preserve the answer.
+
+[SNAP ca-GrQc](https://snap.stanford.edu/data/ca-GrQc.html) is an arXiv
+coauthorship network in general relativity and quantum cosmology. Its
+28,980 input records include 12 loops. The benchmark loader discards those
+loops, merges reciprocal records and maps the sorted unique vertex IDs
+to dense indices. The final flag complex has β₀ = 355, β₁ = 810 and β₂ = 2.
+These ranks do not estimate the physical dimension of the system.
+
+## Reproduce
+
+Run `just bench-topology` for the synthetic Rust benchmarks. Comparisons with
+Python require uv. On Linux with logical CPU 2 available, run the following
+from the repository root to reproduce the full comparison.
 
 ```sh
 mkdir -p target/topology
@@ -51,4 +93,5 @@ for i in 1 2 3 4 5; do
 done
 ```
 
-Без `NODIX_SNAP` пропускается внешний набор. Без `NODIX_H2` сравнение ограничивается H₀ и H₁. Установка библиотек Python не требуется для использования Nodix.
+Omit `NODIX_SNAP` to skip the external dataset. Omit `NODIX_H2` to compare
+only H₀ and H₁. Nodix itself does not require Python.

@@ -1,98 +1,235 @@
-# Топология графов в Nodix
+# Graph topology
 
-Первое решение в исследовании — какие контуры считать границами. Например, сеть улиц, сеть попарного сходства и ориентированная сеть переходов могут иметь одинаковые пары соседей. Смысл замкнутого обхода у них различается.
+Choose which cycles count as boundaries before computing a Betti number.
+A triangle can represent a loop in a network or a filled face in a flag complex.
+These choices change the answer even for the same input edges.
 
-| Модель | Треугольник | Квадрат без диагоналей | Пятиугольник без хорд |
-|---|---:|---:|---:|
-| Граф как одномерный комплекс, `g.betti()?.b1` | 1 | 1 | 1 |
-| Флаговый комплекс, `g.flag_complex()?.betti().b1` | 0 | 1 | 1 |
-| Дискретные гомологии, `g.flag_complex()?.discrete_betti().b1` | 0 | 0 | 1 |
+| Model | Triangle | Square without diagonals | Chordless pentagon |
+| --- | ---: | ---: | ---: |
+| Graph as a one-dimensional complex, `graph.betti()?.b1` | 1 | 1 | 1 |
+| Flag complex, `graph.flag_complex()?.betti().b1` | 0 | 1 | 1 |
+| Discrete homology, `graph.flag_complex()?.discrete_betti().b1` | 0 | 0 | 1 |
 
-В таблице каждый граф состоит только из указанного контура. Для ориентированных дуг важен порядок. У цикла 0 → 1 → 2 → 0 первая гомология путей одномерна. При замене последней дуги на 0 → 2 получается транзитивный треугольник, и класс исчезает.
+Each column describes an isolated cycle. Direction matters for regular path
+homology. The directed cycle 0 → 1 → 2 → 0 has first Betti number one.
+Reversing the last arc creates a transitive triangle with first Betti number zero.
 
-## От данных к диаграмме
+## Build a filtration
 
-- `g.betti()?` работает и на мультиграфах. Остальные модели здесь требуют простого графа. Петли и повторные рёбра отклоняются. Решение об объединении измерений принимает исследователь.
-- `g.flag_complex()?` проверяет обе ориентации. `FlagComplex::from_symmetric(&view)?` принимает чужой граф с плотными ID после такой же проверки. `FlagComplex::from_edges(n, pairs)?` ожидает одну запись на неориентированное ребро.
-- Для редких ID или строковых ключей `CompactGraph::from_graph(&graph, keys)?` один раз копирует смежность в CSR. Порядок ключей задаёт нумерацию. Список должен содержать всех соседей указанных вершин. Для petgraph доступен `let snap = Pet(&stable).compact()?;`. Веса остаются в источнике. Обратно к его ключам ведёт `snap.keys()`, прямой поиск даёт `snap.id(key)`. См. [пример](../examples/interop.rs).
-- `complex.edges()` содержит пары `(u, v)` при u < v в лексикографическом порядке. `complex.edge_id(u, v)` находит номер строки. Снимки одной топологии разделяют массивы через Arc. Порядок добавления в `Graph::builder()` может отличаться.
-- `Filtration::from_edges(n, triples)?` принимает тройки `(u, v, t)`. Для `Graph::builder()` с численными весами используйте `g.weighted_filtration()?`. В обоих случаях вершины входят в момент 0. Веса задают время входа в возрастающем порядке. Для меры сходства заранее выберите подходящее преобразование.
-- `complex.filtration_by(|u, v| ...)?` вычисляет время один раз на ребро. `complex.filtration(&times)?` принимает колонку в каноническом порядке. `complex.lower_star(&values)?` добавляет каждую клику одновременно с последней из её вершин.
-- `complex.filtration_with_vertices(&vertices, &edges)?` допускает отрицательные времена. Ребро обязано появиться не раньше обоих концов. Все значения должны быть конечными `f64`. Совпадение порогов точное, без скрытого допуска.
+`graph.betti()?` supports multigraphs. A spanning forest has V − β₀ edges, so
+β₁ = E − V + β₀, with each loop counted once. The models below require simple
+input. They reject loops and duplicate edges rather than guessing how to merge observations.
+
+| Input | Constructor |
+| --- | --- |
+| Simple undirected graph | `graph.flag_complex()?` checks both directions |
+| Foreign graph with dense IDs | `FlagComplex::from_symmetric(&view)?` checks symmetry |
+| One pair per undirected edge | `FlagComplex::from_edges(n, pairs)?` |
+| One (source, target, time) triple per edge | `Filtration::from_edges(n, triples)?` |
+| Attributed undirected graph | `graph.weighted_filtration()?` |
+| Edge times in canonical order | `complex.filtration(&times)?` |
+| Edge times from a function | `complex.filtration_by(research_weight)?` |
+| Vertex values only | `complex.lower_star(&values)?` |
+| Both vertex and edge times | `complex.filtration_with_vertices(&vertices, &edges)?` |
+
+For string keys or sparse IDs, `CompactGraph::from_graph(&graph, keys)?` copies
+the adjacency into CSR once. The key order defines dense IDs. The list must
+contain all neighbors of the specified vertices. For petgraph, use
+`let snap = Pet(&stable).compact()?;`. The source retains the weights.
+`snap.keys()` and `snap.id(key)` provide both mapping directions. See the
+[interop example](../examples/interop.rs).
+
+**Edge order.** The slice returned by `complex.edges()` contains pairs (u, v)
+with u < v, in lexicographic order. Use `complex.edge_id(u, v)` to locate a
+row. This order may differ from insertion order in `Graph::builder()`.
+Clones of the complex share their underlying arrays.
+
+**Time order.** Vertices appear at zero in edge-only filtrations. A lower-star
+filtration adds a clique when its last vertex appears. Explicit vertex and
+edge times can be negative, but an edge cannot appear before an endpoint.
+All times must be finite `f64` values. Equality is exact. Convert similarity
+scores to increasing entry times explicitly if stronger links should enter first.
+
+## Read the intervals
 
 ```rust
 use nodix::prelude::*;
 
-let f = Filtration::from_edges(4, [
-    (0, 1, 1.), (1, 2, 1.), (2, 3, 1.), (3, 0, 1.), (0, 2, 3.),
-])?;
-let diagram = f.persistence();
-let bar = diagram.h1()[0];
-assert_eq!((bar.birth, bar.death), (1., Some(3.)));
-assert_eq!(diagram.betti_at(3.)?.b1, 0);
-assert!(f.discrete_persistence().h1().is_empty());
-# Ok::<(), TopologyError>(())
+fn main() -> Result<(), TopologyError> {
+    let f = Filtration::from_edges(4, [
+        (0, 1, 1.), (1, 2, 1.), (2, 3, 1.), (3, 0, 1.), (0, 2, 3.),
+    ])?;
+    let diagram = f.persistence();
+    let bar = diagram.h1()[0];
+    assert_eq!((bar.birth, bar.death), (1., Some(3.)));
+    assert_eq!(diagram.betti_at(3.)?.b1, 0);
+    assert!(f.discrete_persistence().h1().is_empty());
+    Ok(())
+}
 ```
 
-Обычная персистентность вычисляется над F₂. Используются обычные гомологии, поэтому у непустого связного графа β₀ = 1. Интервал `[birth, death)` включает рождение. `None` означает выживание до конца фильтрации. Нулевые интервалы исключаются. `betti_curve()` группирует совпадающие события, `betti_at(t)?` отвечает для одного порога, включая ±∞. В `persistence_with_cycles()` i-й набор рёбер соответствует i-му интервалу H₁. У конечного класса это редуцированная граница, у бесконечного — фундаментальный цикл остова. Представитель может состоять из нескольких контуров. Минимальная длина не гарантируется.
+Nodix computes ordinary, unreduced homology over F₂. A nonempty connected
+graph has β₀ = 1. Intervals include their birth and exclude their death.
+A death of `None` denotes a class that survives the filtration. The output
+omits intervals of zero length.
 
-## Почему можно пропустить часть симплексов
+- `betti_curve()` processes simultaneous events together.
+- `betti_at(t)?` returns the ranks at a threshold. Use negative or positive
+  infinity for the empty or final complex.
+- `persistence_with_cycles()` also returns representative edge sets in the
+  order of `h1()`. Finite classes use reduced boundaries. Essential classes
+  use fundamental cycles of the spanning forest. A representative may be
+  disconnected and need not be shortest.
 
-Используется порядок рёбер по времени, затем по паре вершин. Для ребра uv рассмотрим общих соседей x, у которых ux и vx появились раньше. Соединим двух таких соседей, если их ребро тоже раньше uv. Это граф линка ребра на данном шаге.
+## How the reduction works
 
-Если x и y соединены, то над F₂ сумма границ uvx и uvy равна сумме более ранних границ uxy и vxy. Равенство распространяется по любому пути. Поэтому при вычислении H₁ достаточно одного представителя от каждой компоненты. Внутри компоненты Nodix предпочитает кандидата с наиболее ранней парой остальных рёбер. Это эвристика скорости без изменения пространства границ. См. [Koyama и соавт., разделы 3–4, редакция 2026 года](https://arxiv.org/html/2307.16333v3) и [Bauer, Matuszewski и Vejdemo-Johansson, раздел 2, препринт](https://arxiv.org/html/2411.05495v3). Nodix использует комбинаторное тождество на графах. Оценки для точек фиксированной евклидовой размерности на произвольные графы не переносятся.
+Order edges by time, then by endpoints. At the step for edge uv, consider
+each common neighbor x for which ux and vx already exist. Connect two such
+neighbors if their mutual edge also precedes uv. This forms the link graph.
 
-**Полости H₂.** Вызов `f.persistence_with_h2(limit)?` учитывает все рождения H₂. На каждом шаге их число равно количеству треугольников за вычетом ранга добавленных границ в H₁, включая мгновенные пары. Для смертей нужен отдельный проход по тетраэдрам. При общей старшей грани uvx разность двух границ тетраэдров uvxa и uvxb сводится к трём более ранним границам, если a и b смежны в соответствующем линке. Это адаптация идеи сокращения в Nodix. Простое удаление треугольников из H₁-алгоритма дало бы неверный H₂.
+If x and y are adjacent in this link, the sum of the boundaries of uvx and
+uvy equals the sum of the earlier boundaries of uxy and vxy over F₂.
+The identity extends along paths. For H₁, one representative per connected
+component therefore suffices. Nodix favors a representative whose other edges
+entered early to shorten later substitutions.
 
-Ограничение `limit` охватывает суммарное число треугольников и тетраэдров до сокращения. При превышении возвращается `TopologyError::SimplexLimit` без частичной диаграммы. Объём промежуточных столбцов отдельно зависит от заполнения при редукции. `complex.betti_with_h2(limit)?` возвращает три конечных ранга. [Пример с октаэдром](../examples/topology.rs) показывает рождение и заполнение полости.
+This construction draws on [Koyama et al., sections 3–4](https://arxiv.org/html/2307.16333v3)
+and [Bauer, Matuszewski and Vejdemo-Johansson, section 2](https://arxiv.org/html/2411.05495v3).
+Nodix uses the combinatorial identity on graphs. Bounds for point clouds in
+fixed-dimensional Euclidean space do not automatically apply to arbitrary graphs.
 
-[Доказательства Lean](../proofs/Lune.lean) устанавливают, что проверка на представителях эквивалентна проверке на всех кандидатах для произвольной булевой коцепи, обнуляющей более ранние границы. Предполагается покрытие компонент. Выбор кандидатов, порядок и сама Rust-реализация проверяются отдельно тестами.
+### Cavities in H₂
 
-## Короткие пути и направленные сети
+Call `f.persistence_with_h2(limit)?` for intervals through dimension two, or
+`complex.betti_with_h2(limit)?` for the final ranks. The [octahedron example](../examples/topology.rs)
+shows how a spherical cavity appears and disappears.
 
-Дискретная модель использует клеточное описание из [Ender и Kapulkin, 2025, теорема 3.4](https://arxiv.org/html/2512.13929v1). Все треугольники и четырёхугольники задают границы, включая квадраты с хордами. Для каждого контура достаточно путей из его вершины с наивысшим приоритетом по степени и ID. Так у звезды не нужно перебирать все пары листьев.
+Each triangle either kills an H₁ class or creates an H₂ class. The reduction
+counts all these births, including pairs that cancel immediately. Simply
+dropping the triangles skipped for H₁ would give incorrect H₂ results.
 
-Для регулярных гомологий путей `digraph.path_betti()?` учитывает встречные дуги, транзитивные треугольники и две двухшаговые цепочки с общими источником и концом. β₀ считает слабые компоненты связности. `path_persistence_by(|u, v| ...)?` и `weighted_path_persistence()?` работают на дугах с неотрицательным временем, без достраивания кратчайших путей. Основание — [Dey, Li и Wang, SoCG 2020](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SoCG.2020.36).
+Deaths require a separate tetrahedron pass. For a common latest face uvx,
+the boundaries of uvxa and uvxb differ by three earlier tetrahedron
+boundaries if a and b are adjacent in the corresponding link. Nodix applies
+the component argument again at this level.
 
-В обеих моделях сравниваем каждый новый путь длины 1 или 2 с первым путём между этими концами. В любой момент сумма двух таких отношений даёт отношение между двумя произвольными уже появившимися путями. Хватает одного опорного пути на пару концов. Число пар может быть квадратичным. Вызовы `path_persistence_with_limit(max_pairs, time)`, `weighted_path_persistence_with_limit(max_pairs)` и `discrete_persistence_with_limit(max_pairs)` возвращают `TopologyError::EndpointLimit` при превышении лимита. В лимит входят и сами дуги или рёбра. Счётчики `PathStats` описывают порождённые отношения, а не количество различных контуров.
+The limit counts all triangles and tetrahedra **before reduction**.
+Exceeding it returns `TopologyError::SimplexLimit` without a partial diagram.
+The limit controls the number of simplices, not total memory. Sparse columns
+can grow during reduction.
 
-## Признаки сети по циклам без хорд
+The [Lean proofs](../proofs/Lune.lean) show that a Boolean cochain vanishing
+on earlier boundaries vanishes on all candidates exactly when it vanishes
+on the selected representatives, assuming they cover all link components.
+The Rust implementation, order and enumeration are tested separately.
 
-`let profile = complex.chordless_cycles();` вычисляет числа треугольников, индуцированных квадратов и пятиугольников на каждом ребре. `profile.get(u, v)` возвращает данные ребра, `profile.filtration(Motif::Square)` строит фильтрацию по плотности квадратов.
+## Short paths and directed networks
 
-Для ребра uv пусть A и B — соседи только u и только v соответственно, исключая концы самого ребра. Для каждой длины делим число соответствующих циклов через uv на свой знаменатель.
+Discrete homology fills every triangle and quadrangle, including squares
+with chords. The cellular description follows [Ender and Kapulkin, theorem 3.4](https://arxiv.org/html/2512.13929v1).
+For each cycle it suffices to retain the paths starting at its highest-priority
+vertex under a degree and ID ordering. This avoids generating all pairs of
+leaves in a high-degree star.
 
-| Длина | Знаменатель |
-|---|---|
+Regular directed path homology uses reciprocal arcs, transitive triangles,
+and pairs of two-step paths sharing a source and target. β₀ counts weakly
+connected components. Use `digraph.path_betti()?`, `path_persistence_by`, or
+`weighted_path_persistence()?`. Arc times are nonnegative. There is no implicit
+shortest-path completion or symmetrization. See [Dey, Li and Wang, SoCG 2020](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SoCG.2020.36).
+
+For each pair of endpoints, Nodix compares new paths of length one or two to
+the first path. The sum of two such relations gives the relation between the
+corresponding paths. One reference path per endpoint pair suffices, but there
+can still be quadratically many pairs.
+
+Use `path_persistence_with_limit(max_pairs, time)`,
+`weighted_path_persistence_with_limit(max_pairs)`, or
+`discrete_persistence_with_limit(max_pairs)` to bound the number of stored
+pairs, including the input arcs or edges. Exceeding the budget returns
+`TopologyError::EndpointLimit`. The counters in `PathStats` count generated
+relations, not distinct induced subgraphs.
+
+## Chordless cycle features
+
+`complex.chordless_cycles()` counts incident triangles, induced squares, and
+induced pentagons for each edge. Use `profile.get(u, v)` for a single edge
+or `profile.filtration(Motif::Square)` to filter by square density.
+
+For edge uv, let A and B be the exclusive neighbors of u and v, respectively,
+excluding both endpoints. Divide the number of incident cycles of each length
+by the corresponding denominator.
+
+| Length | Denominator |
+| --- | --- |
 | 3 | min(deg u, deg v) − 1 |
-| 4 | число пар из A × B |
-| 5 | сумма (deg a − 1)(deg b − 1) по несмежным парам (a,b) из A × B |
+| 4 | Number of pairs in A × B |
+| 5 | Sum of (deg a − 1)(deg b − 1) over nonadjacent pairs (a,b) in A × B |
 
-При нулевом знаменателе плотность равна нулю. Для пятиугольников суммируем произведения чисел соседей из A и B у допустимых средних вершин и вычитаем случаи с хордой между A и B. Формулы взяты из [Ferrà Marcús и соавт., Nature Communications, 2026](https://doi.org/10.1038/s41467-026-72687-z), [раздела о плотностях](https://arxiv.org/html/2509.08350v1) и [реализации авторов](https://github.com/networkgeometry/detecting-dimensionality-TDA-DimNN/blob/main/cycles/compute_edgecycles.for).
+A zero denominator gives density zero. To count pentagons, sum the products
+of the numbers of neighbors in A and B over eligible middle vertices, then
+subtract cases with an A–B chord. The normalizations follow [Ferrà Marcús et al.,
+Nature Communications, 2026](https://doi.org/10.1038/s41467-026-72687-z),
+the [methods section](https://arxiv.org/html/2509.08350v1) and the
+[authors' implementation](https://github.com/networkgeometry/detecting-dimensionality-TDA-DimNN/blob/main/cycles/compute_edgecycles.for).
 
-`profile.features()` возвращает `[C₃, C₄, C₅, TP₃, TP₄, TP₅]`. Первые три компоненты — средние плотности по всем рёбрам, остальные — суммы длин расширенных интервалов H₁ для трёх весов. Для пустого набора рёбер результат нулевой. Это признаки сети. Для оценки скрытой размерности из статьи потребуются ещё калибровка и обученная модель.
+`profile.features()` returns `[C₃, C₄, C₅, TP₃, TP₄, TP₅]`. The first three
+values are mean edge densities. The last three are total extended H₁ persistence
+for the three weightings. An edgeless graph yields six zeros. Inferring latent
+dimension as in the paper also requires calibration and a trained model.
 
-**Расширенная персистентность** относится к одномерному графу, без заполнения клик. В `f.extended_cycles()` используются только веса рёбер в обоих направлениях фильтрации, включая случай, когда они получены из весов вершин. Рождение происходит в возрастающем порядке, смерть — в убывающем. Пары с равными концами исключены. Обмены рёбер динамического леса следуют идее [GEFL, алгоритм 1](https://arxiv.org/html/2406.02732v1) и занимают амортизированное O(E log V) после сортировки. Для одной суммы `total_extended_h1()` использует два прохода Краскала. Суммарный вес всех рёбер сокращается, остаётся разность весов максимального и минимального остовных лесов.
+### Extended H₁
 
-## Вещественные сигналы через Kernix
+`f.extended_cycles()` uses the one-dimensional graph without filling cliques.
+It uses only edge times for both filtration directions, even if those times
+were derived from vertex values. Birth is measured in increasing order and
+death in decreasing order. Equal endpoints are omitted.
 
-Включите `topology` и `kernix`. Матрица X имеет форму [число рёбер, каналы]. Ориентация рёбер идёт от меньшего ID к большему. В треугольнике a < b < c знаки на (ab, ac, bc) равны (+1, −1, +1). При переориентации потока меняйте его знак. На пороге t используйте `let s = f.sublevel(t)?;` и `gather_axis(&x, 0, s.edge_ids())?`. Вершины также перенумеровываются, исходные номера доступны в `s.vertex_ids()`.
+Dynamic forest exchanges follow [GEFL, algorithm 1](https://arxiv.org/html/2406.02732v1)
+and take amortized O(E log V) after sorting. For the sum alone,
+`total_extended_h1()` uses two Kruskal passes. The total edge weight cancels,
+leaving the difference between the maximum and minimum spanning forest weights.
 
-`s.complex().hodge_with_limit::<f64>(max_triangles)?` строит обе матрицы границ на полном двумерном остове. Для оператора нужны **все** треугольники, даже если их границы зависимы. В памяти хранятся 2E + 3T ненулевых коэффициентов, индексы и смещения. Транспонирование в Kernix даёт заимствованное представление.
+## Real edge signals with Kernix
 
-| Метод | Выражение |
-|---|---|
+Enable `topology` and `kernix`. The input X has shape [edges, channels].
+Orient edges from smaller to larger vertex IDs. For a triangle a < b < c,
+the signs on (ab, ac, bc) are (+1, −1, +1). Negate any flow supplied in the
+opposite direction.
+
+At threshold t use `let s = f.sublevel(t)?;` and
+`gather_axis(&x, 0, s.edge_ids())?`. Vertices also receive compact IDs.
+Recover original vertex rows with `s.vertex_ids()`.
+
+`s.complex().hodge_with_limit::<f64>(max_triangles)?` builds both boundary
+matrices on the full two-dimensional skeleton. The operator needs **all**
+triangles, including those with dependent boundaries. Storage consists of
+2E + 3T nonzero coefficients, indices, and offsets. Kernix borrows the
+original buffers when transposing.
+
+| Method | Expression |
+| --- | --- |
 | `lower(&x)` | B₁ᵀ B₁ X |
 | `upper(&x)` | B₂ B₂ᵀ X |
-| `apply(&x)` | сумма обеих частей, без явной матрицы E × E |
-| `rayleigh(&x)` | ‖B₁X‖² / ‖X‖² и ‖B₂ᵀX‖² / ‖X‖², нормы Фробениуса |
+| `apply(&x)` | Sum of both terms without materializing an E × E matrix |
+| `rayleigh(&x)` | ‖B₁X‖² / ‖X‖² and ‖B₂ᵀX‖² / ‖X‖² using Frobenius norms |
 
-Два отношения для ненулевого сигнала реализуют диагностику из [Liao и соавт., препринт 2026, формула 3](https://arxiv.org/html/2611.41894v1) для комбинаторного лапласиана. [Пример](../examples/hodge.rs) показывает циркуляцию до и после заполнения квадрата. Это прямые вычисления, без записи градиентов разреженных операций.
+The two quotients for a nonzero signal implement the diagnostic in
+[Liao et al., equation 3](https://arxiv.org/html/2611.41894v1) for the
+combinatorial Laplacian. The [example](../examples/hodge.rs) tracks a
+circulation before and after the square fills. These are forward computations.
 
-**Поле коэффициентов важно.** Размерность ядра вещественного лапласиана и β₁ над F₂ могут различаться. [Регрессионный тест](../tests/hodge.rs) проверяет это на барицентрическом подразделении проективной плоскости с помощью `kernix::SymmetricEigen`.
+**The coefficient field matters.** The nullity of the real Hodge Laplacian
+can differ from β₁ over F₂. A [regression test](../tests/hodge.rs) verifies
+this on the barycentric subdivision of a projective plane using `kernix::SymmetricEigen`.
 
-## Проверка
+## Validation
 
-`just ci` включает сравнение с полной редукцией матриц над F₂ на всех простых графах с шестью помеченными вершинами и с прямым перечислением границ для всех орграфов без петель на четырёх вершинах. В каждом случае проверяется конкретное детерминированное назначение весов. Семейства графов Турана из [Beers и Botnan, SoCG 2025](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SoCG.2025.14) проверяют высокие ранги.
+`just ci` compares with full matrix reduction on every simple graph on six
+labeled vertices and direct boundary enumeration on all loop-free digraphs
+on four vertices. Each graph gets a deterministic assignment of weights.
+[Turán graph families from Beers and Botnan, SoCG 2025](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SoCG.2025.14)
+provide tests with high Betti numbers.
 
-`just gudhi` дополнительно сверяет диаграммы над F₂ с GUDHI. Для расширенных пар используется независимая конструкция с расщеплением вершин по инцидентностям из работы Ferrà Marcús и соавторов. [Методика измерений](topology-benchmarks.md) описывает отдельное сравнение с GUDHI и Ripser.py.
+`just gudhi` checks barcodes over F₂ against GUDHI. For extended H₁ the
+reference uses degree-splitting subdivision from Ferrà Marcús et al.
+The [benchmark protocol](topology-benchmarks.md) also compares against Ripser.py.

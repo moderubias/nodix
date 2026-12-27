@@ -403,7 +403,7 @@ dependencies = [
 
 [[package]]
 name = "nodix"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "graph_builder",
  "nodix-algo",

@@ -1,48 +1,148 @@
-# Как расширять Nodix
+# Working with graphs
 
-## Реализованные контракты
+Nodix separates graph storage from the capabilities an algorithm needs.
+Start with `use nodix::prelude::*;` and choose the least expensive representation
+that fits your data.
 
-Зависимость алгоритма определяется тем, какие данные он читает. В [ядре](../crates/core/src/lib.rs) достаточно реализовать один метод для обхода чужой структуры. Глобальный список вершин, веса и сплошную нумерацию добавляют по необходимости. Похожее разделение возможностей есть у [gryf](https://docs.rs/gryf/latest/gryf/core/) и [WebGraph](https://docs.rs/webgraph/latest/webgraph/traits/).
+## Choose a representation
 
-| Контракт | Что обещает поставщик | Что получает пользователь |
-|---|---|---|
-| `Neighbors` | `Node: Copy`, стабильная исходящая смежность в течение вычисления | Ленивый фильтр и собственные алгоритмы. С `Eq + Hash` доступен `walk_bfs` |
-| `Dense` | Ровно `0..node_count()`, цели в этом диапазоне, обход дуг по строкам | Массивы вместо хеширования, `bfs`, матрицы Kernix |
-| `Undirected` | Две встречные инцидентности на ребро, включая петли, точное число рёбер | `betti` для одномерного комплекса |
-| `Weighted` | Вес каждой дуги в порядке `arcs()` | Различимые параллельные вклады при построении оператора |
+| Input | Entry point | Storage cost |
+| --- | --- | --- |
+| Undirected or directed edge pairs | `Graph::from_edges(n, edges)` or `DiGraph::from_edges(n, edges)` | Build an owned CSR |
+| Vertex and edge attributes | `Graph::builder()` or `DiGraph::builder()` | Store attributes in separate columns |
+| CSR arrays | `CsrView::new(&offsets, &targets)` | Validate once and borrow |
+| Implicit adjacency, dense IDs | `indexed(n, neighbors)` | Evaluate the neighbor function on demand |
+| Custom handles | Implement `Neighbors` | Read the existing graph directly |
+| A petgraph graph | `Pet(&graph)` | Borrow with original handles |
+| Sparse keys needed by dense algorithms | `CompactGraph::from_graph(&graph, keys)` or `Pet(&graph).compact()` | Copy topology and keep a two-way key map |
+| A square Kernix CSR matrix | `rows_as_graph(&matrix)` | Borrow rows as outgoing adjacency |
 
-Публичные методы принимают конкретные типы с обобщёнными ограничениями. Итераторы возвращаются через `impl Iterator`. Это даёт статическую диспетчеризацию без упаковки каждого списка соседей в Box. Такие интерфейсы не поддерживают `dyn Neighbors`. Для выбора хранилища во время исполнения можно написать адаптер над enum.
+CSR means compressed sparse row. On a 64-bit target the owned topology uses
+8(V + 1) + 4A bytes of payload, excluding spare capacity and container headers.
+V is the vertex count and A the number of stored arcs. In an undirected graph,
+A = 2E, including two incidences per loop. Construction takes O(V + A) time.
 
-- **Идентичность.** Плотные ID локальны для снимка. ID двух графов одного размера легко перепутать. Храните исходные ключи рядом с признаками. Удаления с сохранением дескрипторов сейчас доступны через внешний граф, например `Pet(&stable_graph)`.
-- **Фильтры.** `filter_edges` сохраняет все вершины. Предикат может удалить только одну ориентацию ребра, поэтому результат теряет `Undirected`. Параллельные дуги с одинаковыми концами получают один и тот же критерий. Для выборки по атрибуту можно передать `indexed(n, |u| g.outgoing(u).filter(...).map(...))`.
-- **Обходы.** `walk_bfs` подходит для неизвестного числа вершин и ранней остановки. `bfs` резервирует память под все вершины и возвращает Vec. Для серии запусков используйте `let mut bfs = Bfs::default();` и `bfs.run(&g, start)?`. Буферы используются повторно, отметки обнуляются за O(V) при каждом запуске.
-- **Граф как одномерный комплекс.** Число компонент даёт β₀. Остовный лес имеет V − β₀ рёбер. Каждое оставшееся ребро добавляет один независимый цикл, поэтому β₁ = E − (V − β₀). У петли один вклад в E и два в степень. Порядок обхода не меняет эти числа.
-- **Хранение.** В [CSR](../crates/csr/src/lib.rs) на 64-битной машине полезные данные занимают 8(V + 1) + 4A байт для A дуг, без запаса вместимости и служебных структур. Для неориентированного графа A = 2E. `Network` отдельно хранит 8A байт индексов и пользовательские данные. Сборка из среза занимает O(V + A). Заимствованный CSR проверяется один раз. Функция `indexed` доверяет пользовательской смежности.
+## Traverse a graph
 
-## Модели топологии
+Pass the vertex count explicitly so that isolated vertices survive construction.
+Here vertex 4 is isolated and the triangle is a cycle in the one-dimensional graph.
 
-`nodix-topology` зависит только от `nodix-core`. Приложение может работать с парами вершин напрямую, использовать `FlagExt` для `Undirected` или `PathExt` для `Dense`. Представления внутри этого крейта и правила построения фильтрации описаны в [руководстве по топологии](topology.md). Обычный H₀/H₁ не строит тетраэдры. Отдельный вызов для H₂ требует бюджета. Фича `topology` добавляет к `nodix-kernix` операторы Ходжа, только если включена и фича `kernix`.
+```rust
+use nodix::prelude::*;
 
-## Научные вычисления
+fn main() -> Result<(), InvalidNode> {
+    let graph = Graph::from_edges(5, [(0, 1), (1, 2), (2, 0), (2, 3)])?;
+    assert_eq!(graph.betti()?, Betti { b0: 2, b1: 1 });
 
-**Kernix 0.14.1.** [Переход к матрице](../crates/kernix/src/lib.rs) требует повторяемой смежности. В первом проходе считается число различных источников для каждого получателя. Во втором источники уже идут по возрастанию, поэтому колонки упорядочены без сортировки. Повторные веса суммируются в порядке обхода. Буферы передаются в [CsrMatrix::from_parts](https://docs.rs/kernix/0.14.1/kernix/struct.CsrMatrix.html#method.from_parts). Время O(V + A), память O(V + K) для K различных пар. Само разреженное умножение выполняет Kernix.
+    let view = graph.filter_edges(|_, v| v != 3);
+    assert_eq!(view.bfs(0)?, [0, 1, 2]);
+    Ok(())
+}
+```
 
-Преобразование в матрицу создаёт новый объект и теряет ID отдельных параллельных рёбер. Для внимания по рёбрам, нелинейных сообщений или генеративной модели с индивидуальными оценками рёбер используйте исходные `weighted_arcs()` и отдельные признаки. В обратную сторону `rows_as_graph` заимствует массивы без копирования. Хранимые нули считаются связями. Для M[получатель, источник] этот просмотр разворачивает направление.
+- `walk_bfs(start)` visits vertices lazily, using a hash set. Supply a valid start.
+- `bfs(start)?` returns discovery order for dense IDs. It reserves space for all vertices.
+- For repeated traversals, create `let mut bfs = Bfs::default();` and call
+  `bfs.run(&graph, start)?`. The workspace resets the visit marks in O(V).
+  Consume the returned slice before reusing the workspace.
 
-**Lean 4.** [Леммы о компонентах линка](../proofs/Lune.lean) проверяются независимо от [экспортёра](../src/lean.rs). Экспортёр записывает число вершин, список дуг и ответ BFS. Проверка доказывает две импликации. Замкнутость результата по дугам вместе с наличием корня гарантирует полноту. Для каждой выданной вершины предъявляется путь от корня. Теорема относится к конкретному сериализованному экземпляру. Корректность самого Rust, сериализации, порядка BFS и кратчайших расстояний остаётся за пределами доказательства. Развёрнутое доказательство подходит для малых примеров.
+A filter keeps the original vertex set. Its predicate can remove one direction of
+an edge, so the resulting view does not implement `Undirected`. Use
+`FlagComplex::from_symmetric(&view)?` to validate a symmetric view before analysis.
 
-## Предлагаемые расширения
+## Keep attributes separate
 
-Следующие интерфейсы пока существуют только как проект. Их можно выпускать независимо от CSR.
+```rust
+use nodix::prelude::*;
 
-| Задача | Предлагаемый API | Важный инвариант |
-|---|---|---|
-| Динамические графы и изменяемые выборки | `store.snapshot().compact() -> (DiGraph, IdMap)` | Двусторонняя карта стабильных ключей и плотных ID привязана к версии снимка |
-| Гиперграфы и гетерогенные сети | `Incidence::members(edge)`, `relations(kind)` | Гиперребро сохраняет идентичность. Проекция в клики выполняется явно |
-| Произвольные клеточные комплексы | `Boundary::faces(cell)`, `boundary_matrix(k)` | Размерность, ориентации, коэффициенты и условие ∂² = 0 проверяются отдельно. Точную арифметику поля нельзя заменять численным рангом f32 |
-| Взвешенные спектральные задачи | `laplacian(policy)`, `incidence_matrix()` | Соглашения о петлях, весах и изолятах фиксируются до передачи операторов в Kernix |
-| Обучение GNN | `sample(seeds, fanouts, rng) -> Block`, `aggregate(block, x)` | Глобальные ID, локальные индексы, перестановка рёбер и seed воспроизводимы. Градиенты проверяются отдельно |
-| Генеративные модели и GAN | `candidates(batch)`, `score_edges(z, pairs)`, `materialize(policy)` | Непрерывные оценки живут в тензорах Kernix. Дискретизация, симметрия и кратные рёбра задаются политикой |
-| Графы больше RAM | `ArcStream::blocks()` и независимый индекс строк | Последовательное чтение не требует случайного доступа. Однопроходный поток нельзя автоматически выдавать за повторяемый Dense |
+fn main() -> Result<(), InvalidNode> {
+    let mut builder = DiGraph::builder();
+    let a = builder.add_node("A");
+    let b = builder.add_node("B");
+    let edge = builder.add_edge(a, b, 0.25f32);
+    builder.add_edge(a, b, 0.75);
 
-Для каждого нового хранилища полезно проверять равенство обходов и сохранность ID на одном входе, затем отдельно измерять построение, запросы, память и стоимость конвертации. Для новых математических операторов нужен малый пример с ручным ответом и независимая проверка средствами Kernix.
+    let mut graph = builder.build()?;
+    graph.weights_mut()[edge] = 0.5;
+    assert_eq!(graph.outgoing(a).map(|arc| *arc.weight).sum::<f32>(), 1.25);
+    assert_eq!(graph.bfs(a)?, [a, b]);
+    Ok(())
+}
+```
+
+Connectivity is fixed after construction. Node and edge IDs follow insertion order.
+The two incidences of an undirected edge share a weight. The attributed `Network`
+stores an additional index per arc, 8A bytes on a 64-bit target. For external
+columns, `from_edges_indexed` returns the input edge index for each CSR slot.
+
+Dense IDs belong to one snapshot. If the source graph changes, its old handles
+may no longer be valid. A compact snapshot retains the original keys, arc
+directions, and multiplicities. Read weights from the source before mutating it.
+
+## Extend an existing graph
+
+```rust
+use nodix::prelude::*;
+
+fn two_hop_walks<G: Neighbors>(graph: &G, start: G::Node) -> usize {
+    graph.neighbors(start).map(|v| graph.neighbors(v).count()).sum()
+}
+
+let line = indexed(4, |i| (i < 3).then_some(i + 1));
+assert_eq!(two_hop_walks(&line, 0), 1);
+```
+
+The [interop example](../examples/interop.rs) turns this function into an extension
+method for both an implicit graph and a petgraph `StableDiGraph` with gaps in its IDs.
+With the `petgraph` feature, petgraph algorithms such as `has_path_connecting` can
+also operate directly on a Nodix CSR.
+
+| Trait | Contract | Example use |
+| --- | --- | --- |
+| `Neighbors` | Copyable handles and stable outgoing adjacency during an operation | Filtering and custom algorithms |
+| `Dense` | All and only IDs in `0..node_count()` are valid | Dense BFS and matrix assembly |
+| `Undirected` | Two opposite incidences per edge and an exact edge count | Graph Betti numbers |
+| `Weighted` | A weight for each arc, in the same order as `arcs()` | Parallel contributions to a matrix |
+
+Neighbor iterators use static dispatch. For runtime storage selection, implement
+the traits on an enum wrapping your backends. `Neighbors` is not dyn-compatible.
+The capability model has parallels in [gryf](https://docs.rs/gryf/latest/gryf/core/)
+and [WebGraph](https://docs.rs/webgraph/latest/webgraph/traits/).
+
+## Aggregate features with Kernix
+
+Enable the `kernix` feature. For an arc u → v, the message matrix has an entry at
+M[v, u]. Multiplying by a vertex-by-channel feature matrix X sums incoming messages.
+
+```rust
+use nodix::math::kernix::matrix;
+use nodix::prelude::*;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let graph = DiGraph::from_edges(3, [(0, 2), (1, 2), (1, 2)])?;
+    let messages = graph.message_matrix()?;
+    let x = matrix![1.0f32, 2.; 3., 4.; 5., 6.]?;
+    let y = messages.matmul_dense(&x)?;
+    assert_eq!(y.storage_slice(), &[0., 0., 0., 0., 7., 10.]);
+    Ok(())
+}
+```
+
+Use `weighted_message_matrix()` for per-edge weights or `message_matrix_by` for a
+function of the endpoints. Assembly makes two passes over the arcs, takes O(V + A)
+time and uses O(V + K) space for K distinct endpoint pairs. Parallel contributions
+are summed in traversal order. Add normalization and self-loops explicitly.
+Rebuild the operator after changing the weights.
+
+The inverse view, `rows_as_graph`, treats each stored entry as an arc, including
+explicit zeros. On a message matrix it reverses the flow. For nonlinear per-edge
+messages or attention, use `weighted_arcs()` before aggregation loses edge identity.
+The sparse examples perform forward inference without recording gradients.
+
+## Next steps
+
+See the [topology guide](topology.md) for coefficient fields, filtration order,
+interval endpoints, and Hodge operators. The [Lean exporter](../src/lean.rs)
+checks reachability on a concrete small graph. Its proof establishes both
+closure under outgoing arcs and a path to each reported vertex. It does not
+verify the Rust implementation, serialization, BFS order, or distances.
