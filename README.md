@@ -1,6 +1,6 @@
 # Nodix
 
-[![crates.io](https://img.shields.io/crates/v/nodix.svg?color=00796b)](https://crates.io/crates/nodix)
+[![crates.io](https://img.shields.io/crates/v/nodix?color=00796b&style=flat)](https://crates.io/crates/nodix)
 [![docs.rs](https://docs.rs/nodix/badge.svg)](https://docs.rs/nodix)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-35546b.svg)](https://github.com/moderubias/nodix/blob/main/LICENSE)
 
